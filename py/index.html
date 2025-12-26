@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sortyx TV Controller</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #adsVideo, #smartbinFrame {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 🔴 ADS VIDEO (MODE = 0) -->
+  <video
+    id="adsVideo"
+    autoplay
+    muted
+    loop
+    playsinline
+  >
+    <source
+      src="https://res.cloudinary.com/dbjn22vqt/video/upload/v1766733186/WhatsApp_Video_2025-12-26_at_12.39.38_PM_smcody.mp4"
+      type="video/mp4"
+    />
+  </video>
+
+  <!-- 🟢 SMARTBIN WEB APP (MODE = 1) -->
+  <iframe
+    id="smartbinFrame"
+    src="https://sortyx-frontend.vercel.app/"
+    allow="camera; microphone; autoplay"
+  ></iframe>
+
+  <!-- 🔥 Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "XXXX",
+      authDomain: "smart-bin-65e2d.firebaseapp.com",
+      databaseURL: "https://smart-bin-65e2d-default-rtdb.firebaseio.com",
+      projectId: "smart-bin-65e2d",
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const adsVideo = document.getElementById("adsVideo");
+    const smartbinFrame = document.getElementById("smartbinFrame");
+
+    let currentMode = -1;
+
+    // 🔐 DEFAULT SAFE STATE → ADS
+    showAds();
+
+    function showAds() {
+      smartbinFrame.style.display = "none";
+      adsVideo.style.display = "block";
+      adsVideo.play().catch(() => {});
+    }
+
+    function showSmartBin() {
+      adsVideo.pause();
+      adsVideo.style.display = "none";
+      smartbinFrame.style.display = "block";
+    }
+
+    // 🔥 LISTEN TO FIREBASE MODE
+    db.ref("devices/SortyxBin1/mode").on("value", snapshot => {
+      const mode = snapshot.val();
+
+      if (mode === currentMode) return;
+      currentMode = mode;
+
+      console.log("MODE CHANGED:", mode);
+
+      if (mode === 1) {
+        showSmartBin();
+      } else {
+        showAds();
+      }
+    });
+  </script>
+
+</body>
+</html>
